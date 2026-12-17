@@ -1,4 +1,3 @@
-
 class Solution {
     public int longestArithmetic(int[] nums) {
         int n = nums.length;
