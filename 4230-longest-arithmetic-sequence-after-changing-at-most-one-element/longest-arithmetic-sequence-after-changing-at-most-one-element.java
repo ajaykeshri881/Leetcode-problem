@@ -1,26 +1,77 @@
+
 class Solution {
     public int longestArithmetic(int[] nums) {
         int n = nums.length;
 
-        int[] L = new int[n], R = new int[n];
-        Arrays.fill(L, 1); Arrays.fill(R, 1);
-        
-        for (int i = 1; i < n; i++)                              
-            L[i] = (i >= 2 && nums[i] - nums[i-1] == nums[i-1] - nums[i-2]) ? L[i-1] + 1 : 2;
-        for (int i = n - 2; i >= 0; i--)                           
-            R[i] = (i <= n - 3 && nums[i+1] - nums[i] == nums[i+2] - nums[i+1]) ? R[i+1] + 1 : 2;
-        int best = 0;
-        for (int x : L) best = Math.max(best, x);                 
-        for (int i = 0; i < n; i++) {                               
-            if (i >= 1) best = Math.max(best, L[i-1] + 1);          
-            if (i <= n - 2) best = Math.max(best, R[i+1] + 1);      
-            if (i >= 1 && i <= n - 2 && (nums[i+1] - nums[i-1]) % 2 == 0) {
-                int d = (nums[i+1] - nums[i-1]) / 2;              
-                int left = (i >= 2 && nums[i-1] - nums[i-2] == d) ? L[i-1] : 1;
-                int right = (i <= n - 3 && nums[i+2] - nums[i+1] == d) ? R[i+1] : 1;
-                best = Math.max(best, left + 1 + right);             
+        int[] left = new int[n];
+        int[] right = new int[n];
+
+        Arrays.fill(left, 1);
+        Arrays.fill(right, 1);
+
+      
+        for (int i = 1; i < n; i++) {
+            if (i >= 2 &&
+                nums[i] - nums[i - 1] == nums[i - 1] - nums[i - 2]) {
+                left[i] = left[i - 1] + 1;
+            } else {
+                left[i] = 2;
             }
         }
-        return Math.min(best, n);                                
+
+    
+        for (int i = n - 2; i >= 0; i--) {
+            if (i <= n - 3 &&
+                nums[i + 1] - nums[i] == nums[i + 2] - nums[i + 1]) {
+                right[i] = right[i + 1] + 1;
+            } else {
+                right[i] = 2;
+            }
+        }
+
+        int ans = 0;
+
+        for (int x : left) {
+            ans = Math.max(ans, x);
+        }
+
+      
+        for (int i = 0; i < n; i++) {
+
+         
+            if (i > 0) {
+                ans = Math.max(ans, left[i - 1] + 1);
+            }
+
+            if (i < n - 1) {
+                ans = Math.max(ans, right[i + 1] + 1);
+            }
+
+            if (i > 0 && i < n - 1) {
+
+                int diff = nums[i + 1] - nums[i - 1];
+
+                if (diff % 2 == 0) {
+                    diff /= 2;
+
+                    int l = 1;
+                    int r = 1;
+
+                    if (i >= 2 &&
+                        nums[i - 1] - nums[i - 2] == diff) {
+                        l = left[i - 1];
+                    }
+
+                    if (i <= n - 3 &&
+                        nums[i + 2] - nums[i + 1] == diff) {
+                        r = right[i + 1];
+                    }
+
+                    ans = Math.max(ans, l + 1 + r);
+                }
+            }
+        }
+
+        return Math.min(ans, n);
     }
 }
